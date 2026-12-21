@@ -1,963 +1,922 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>华谷里总决赛选人</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
-        }
-        body {
-            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-            background: #f2f5f9;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            padding: 0.75rem;
-        }
-        .app {
-            max-width: 1400px;
-            width: 100%;
-            background: white;
-            border-radius: 1.5rem;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            padding: 1.2rem 1rem 1.5rem 1rem;
-            display: flex;
-            flex-direction: column;
-        }
-        h1 {
-            font-size: 1.4rem;
-            font-weight: 600;
-            color: #0b1e33;
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-            margin-bottom: 0.2rem;
-        }
-        .subhead {
-            color: #4b6584;
-            font-size: 0.8rem;
-            margin-bottom: 1rem;
-            border-left: 3px solid #3b82f6;
-            padding-left: 0.75rem;
-            background: #f8fafc;
-            border-radius: 0 0.5rem 0.5rem 0;
-            padding: 0.4rem 0.75rem;
-            line-height: 1.4;
-        }
-        .main-layout {
-            display: flex;
-            gap: 1rem;
-            flex-wrap: wrap;
-        }
-        /* 左侧球员池 */
-        .pool-section {
-            flex: 1.2;
-            min-width: 250px;
-            display: flex;
-            flex-direction: column;
-        }
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.6rem;
-        }
-        .section-header h2 {
-            font-size: 1rem;
-            font-weight: 600;
-            color: #1e293b;
-            display: flex;
-            align-items: center;
-            gap: 0.3rem;
-        }
-        .add-player-form {
-            display: flex;
-            gap: 0.5rem;
-            margin-bottom: 0.8rem;
-        }
-        .add-player-form input {
-            flex: 1;
-            min-width: 0;
-            padding: 0.6rem 0.9rem;
-            border: 1px solid #cbd5e1;
-            border-radius: 2rem;
-            font-size: 0.85rem;
-            outline: none;
-            background: white;
-        }
-        .add-player-form input:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
-        }
-        .add-player-form button {
-            background: #3b82f6;
-            border: none;
-            border-radius: 2rem;
-            padding: 0.6rem 1rem;
-            color: white;
-            font-weight: 500;
-            font-size: 0.85rem;
-            cursor: pointer;
-            transition: all 0.15s;
-            display: flex;
-            align-items: center;
-            gap: 0.3rem;
-            white-space: nowrap;
-            box-shadow: 0 4px 8px rgba(59,130,246,0.2);
-        }
-        .add-player-form button:active {
-            transform: scale(0.96);
-        }
-        .pool-container {
-            background: #f8fafc;
-            border-radius: 1rem;
-            padding: 0.8rem;
-            border: 1px solid #e2e8f0;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-        /* 关键修改：网格自适应多列，无滚动条 */
-        .pool-list {
-            flex: 1;
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 0.5rem;
-            align-content: start;
-            overflow: visible; /* 去掉滚动条，内容自然撑开 */
-        }
-        .player-item {
-            background: white;
-            border-radius: 2rem;
-            padding: 0.35rem 0.5rem 0.35rem 0.75rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-            border: 1px solid #e9eef3;
-            transition: all 0.1s;
-            cursor: pointer;
-            user-select: none;
-            min-width: 0;
-        }
-        .player-item:active {
-            background: #eef2f6;
-            transform: scale(0.99);
-        }
-        .player-name {
-            font-weight: 500;
-            color: #1e293b;
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-            font-size: 0.8rem;
-            flex: 1;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            min-width: 0;
-        }
-        .player-avatar {
-            width: 22px;
-            height: 22px;
-            background: #94a3b8;
-            border-radius: 50%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: 600;
-            font-size: 0.65rem;
-            flex-shrink: 0;
-        }
-        .delete-btn {
-            background: transparent;
-            border: none;
-            color: #94a3b8;
-            font-size: 0.9rem;
-            cursor: pointer;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.15s;
-            flex-shrink: 0;
-        }
-        .delete-btn:active {
-            background: #fee2e2;
-            color: #dc2626;
-        }
-        .empty-pool-message {
-            color: #94a3b8;
-            text-align: center;
-            padding: 2rem 1rem;
-            font-size: 0.85rem;
-            grid-column: 1 / -1;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>华谷里总决赛· 赛程/比分/榜单</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#f2f5f9;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:.75rem}
+.app{max-width:1400px;width:100%;background:white;border-radius:1.5rem;box-shadow:0 20px 40px rgba(0,0,0,.1);padding:1.2rem 1rem 1.5rem;display:flex;flex-direction:column}
+h1{font-size:1.4rem;font-weight:600;color:#0b1e33;display:flex;align-items:center;gap:.4rem;margin-bottom:.2rem}
+.subhead{color:#4b6584;font-size:.8rem;margin-bottom:1rem;border-left:3px solid #3b82f6;padding-left:.75rem;background:#f8fafc;border-radius:0 .5rem .5rem 0;padding:.4rem .75rem;line-height:1.4}
 
-        /* 右侧队伍区域 */
-        .teams-section {
-            flex: 2.5;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-        .team-controls {
-            display: flex;
-            align-items: center;
-            gap: 0.8rem;
-            flex-wrap: wrap;
-        }
-        .team-count-selector {
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            background: #f1f5f9;
-            padding: 0.25rem 0.25rem 0.25rem 0.8rem;
-            border-radius: 2rem;
-        }
-        .team-count-selector label {
-            font-size: 0.8rem;
-            font-weight: 500;
-            color: #334155;
-        }
-        .team-count-buttons {
-            display: flex;
-            gap: 0.25rem;
-        }
-        .team-count-btn {
-            background: white;
-            border: 1px solid #cbd5e1;
-            border-radius: 2rem;
-            width: 32px;
-            height: 32px;
-            font-weight: 600;
-            color: #1e293b;
-            cursor: pointer;
-            transition: all 0.15s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.85rem;
-        }
-        .team-count-btn.active {
-            background: #3b82f6;
-            border-color: #3b82f6;
-            color: white;
-        }
-        .reset-btn {
-            background: white;
-            border: 1px solid #cbd5e1;
-            border-radius: 2rem;
-            padding: 0.4rem 1rem;
-            font-size: 0.8rem;
-            font-weight: 500;
-            color: #1e293b;
-            cursor: pointer;
-            transition: all 0.15s;
-            display: flex;
-            align-items: center;
-            gap: 0.3rem;
-        }
-        .reset-btn:active {
-            background: #f1f5f9;
-        }
+/* 顶部球员池 */
+.pool-section{display:flex;flex-direction:column;margin-bottom:1rem}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem}
+.section-header h2{font-size:1rem;font-weight:600;color:#1e293b;display:flex;align-items:center;gap:.3rem}
+.add-player-form{display:flex;gap:.5rem;margin-bottom:.8rem}
+.add-player-form input{flex:1;min-width:0;padding:.6rem .9rem;border:1px solid #cbd5e1;border-radius:2rem;font-size:.85rem;outline:none;background:white}
+.add-player-form input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+.add-player-form button{background:#3b82f6;border:none;border-radius:2rem;padding:.6rem 1rem;color:#fff;font-weight:500;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:.3rem;white-space:nowrap;box-shadow:0 4px 8px rgba(59,130,246,.2)}
+.add-player-form button:active{transform:scale(.96)}
+.pool-container{background:#f8fafc;border-radius:1rem;padding:.8rem;border:1px solid #e2e8f0}
+.pool-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem;align-content:start}
+.player-item{background:#fff;border-radius:2rem;padding:.35rem .5rem .35rem .75rem;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 6px rgba(0,0,0,.03);border:1px solid #e9eef3;cursor:pointer;user-select:none;min-width:0}
+.player-item:active{background:#eef2f6;transform:scale(.99)}
+.player-name{font-weight:500;color:#1e293b;display:flex;align-items:center;gap:.4rem;font-size:.8rem;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.player-avatar{width:22px;height:22px;background:#94a3b8;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:.65rem;flex-shrink:0}
+.delete-btn{background:transparent;border:none;color:#94a3b8;font-size:.9rem;cursor:pointer;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.delete-btn:active{background:#fee2e2;color:#dc2626}
+.empty-pool-message{color:#94a3b8;text-align:center;padding:1.2rem 1rem;font-size:.85rem;grid-column:1/-1}
 
-        .teams-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1rem;
-        }
-        .team-card {
-            border-radius: 1rem;
-            padding: 0.9rem 0.8rem;
-            display: flex;
-            flex-direction: column;
-            border: 2px solid transparent;
-            transition: all 0.2s;
-            box-shadow: 0 6px 14px rgba(0,0,0,0.06);
-            min-height: 140px;
-        }
-        .team-card[data-team-index="0"] { background: #ffffff; border-color: #e2e8f0; }
-        .team-card[data-team-index="1"] { background: #fee2e2; border-color: #ef4444; }
-        .team-card[data-team-index="2"] { background: #dbeafe; border-color: #3b82f6; }
-        .team-card[data-team-index="3"] { background: #e2e8f0; border-color: #334155; }
-        .team-card[data-team-index="4"] { background: #dcfce7; border-color: #22c55e; }
+/* 主区 */
+.main-layout{display:flex;gap:1rem;flex-wrap:wrap}
+.teams-section{flex:2.4;display:flex;flex-direction:column;gap:1rem;min-width:280px}
+.team-controls{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.team-count-selector{display:flex;align-items:center;gap:.6rem;background:#f1f5f9;padding:.25rem .25rem .25rem .8rem;border-radius:2rem}
+.team-count-selector label{font-size:.8rem;font-weight:500;color:#334155}
+.team-count-buttons{display:flex;gap:.25rem}
+.team-count-btn{background:#fff;border:1px solid #cbd5e1;border-radius:2rem;width:32px;height:32px;font-weight:600;color:#1e293b;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.team-count-btn.active{background:#3b82f6;border-color:#3b82f6;color:#fff}
+.reset-btn{background:#fff;border:1px solid #cbd5e1;border-radius:2rem;padding:.4rem 1rem;font-size:.8rem;font-weight:500;color:#1e293b;cursor:pointer;display:flex;align-items:center;gap:.3rem}
+.reset-btn:active{background:#f1f5f9}
+.reset-all-btn{background:#fee2e2;border:1px solid #fca5a5;border-radius:2rem;padding:.4rem 1rem;font-size:.8rem;font-weight:600;color:#b91c1c;cursor:pointer;display:flex;align-items:center;gap:.3rem}
+.reset-all-btn:active{background:#fecaca}
 
-        .team-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.6rem;
-            font-weight: 600;
-            font-size: 0.9rem;
-            padding-bottom: 0.4rem;
-            border-bottom: 2px dashed rgba(0,0,0,0.1);
-        }
-        .team-name {
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-        .team-color-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 3px;
-        }
-        .team-card[data-team-index="0"] .team-color-dot { background: #ffffff; border: 1px solid #94a3b8; }
-        .team-card[data-team-index="1"] .team-color-dot { background: #ef4444; }
-        .team-card[data-team-index="2"] .team-color-dot { background: #3b82f6; }
-        .team-card[data-team-index="3"] .team-color-dot { background: #1e293b; }
-        .team-card[data-team-index="4"] .team-color-dot { background: #22c55e; }
+.teams-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
+.team-card{border-radius:1rem;padding:.9rem .8rem;display:flex;flex-direction:column;border:2px solid transparent;box-shadow:0 6px 14px rgba(0,0,0,.06);min-height:120px}
+.team-card[data-team-index="0"]{background:#fff;border-color:#e2e8f0}
+.team-card[data-team-index="1"]{background:#fee2e2;border-color:#ef4444}
+.team-card[data-team-index="2"]{background:#dbeafe;border-color:#3b82f6}
+.team-card[data-team-index="3"]{background:#e2e8f0;border-color:#334155}
+.team-card[data-team-index="4"]{background:#dcfce7;border-color:#22c55e}
+.team-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;font-weight:600;font-size:.9rem;padding-bottom:.4rem;border-bottom:2px dashed rgba(0,0,0,.1)}
+.team-name{display:flex;align-items:center;gap:.4rem}
+.team-color-dot{width:12px;height:12px;border-radius:3px}
+.team-card[data-team-index="0"] .team-color-dot{background:#fff;border:1px solid #94a3b8}
+.team-card[data-team-index="1"] .team-color-dot{background:#ef4444}
+.team-card[data-team-index="2"] .team-color-dot{background:#3b82f6}
+.team-card[data-team-index="3"] .team-color-dot{background:#1e293b}
+.team-card[data-team-index="4"] .team-color-dot{background:#22c55e}
+.team-player-count{font-size:.7rem;background:rgba(0,0,0,.05);padding:.15rem .5rem;border-radius:1rem;color:#1e293b}
+.team-players{flex:1;display:flex;flex-direction:column;gap:.4rem;min-height:60px}
+.team-player-item{background:rgba(255,255,255,.85);border-radius:2rem;padding:.3rem .5rem .3rem .8rem;display:flex;align-items:center;justify-content:space-between;font-size:.8rem;font-weight:500;box-shadow:0 2px 5px rgba(0,0,0,.04);border:1px solid rgba(0,0,0,.04)}
+.team-player-name{display:flex;align-items:center;gap:.4rem;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.remove-from-team{background:transparent;border:none;color:#64748b;cursor:pointer;font-size:.9rem;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.remove-from-team:active{background:rgba(220,38,38,.2);color:#dc2626}
+.hidden-team{display:none!important}
+.empty-team-hint{color:#64748b;font-size:.75rem;text-align:center;padding:.6rem .3rem;font-style:italic}
 
-        .team-player-count {
-            font-size: 0.7rem;
-            background: rgba(0,0,0,0.05);
-            padding: 0.15rem 0.5rem;
-            border-radius: 1rem;
-            color: #1e293b;
-        }
-        .team-players {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 0.4rem;
-            min-height: 70px;
-            max-height: 180px;
-            overflow-y: auto;
-            padding: 0.1rem 0;
-        }
-        .team-players::-webkit-scrollbar {
-            width: 3px;
-        }
-        .team-players::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 10px;
-        }
-        .team-player-item {
-            background: rgba(255,255,255,0.85);
-            backdrop-filter: blur(4px);
-            border-radius: 2rem;
-            padding: 0.3rem 0.5rem 0.3rem 0.8rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 0.8rem;
-            font-weight: 500;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
-            border: 1px solid rgba(0,0,0,0.04);
-        }
-        .team-player-name {
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-            color: #0f172a;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .remove-from-team {
-            background: transparent;
-            border: none;
-            color: #64748b;
-            cursor: pointer;
-            font-size: 0.9rem;
-            padding: 0 0.2rem;
-            border-radius: 50%;
-            width: 22px;
-            height: 22px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.1s;
-            flex-shrink: 0;
-        }
-        .remove-from-team:active {
-            background: rgba(220,38,38,0.2);
-            color: #dc2626;
-        }
-        .hidden-team {
-            display: none !important;
-        }
-        .empty-team-hint {
-            color: #64748b;
-            font-size: 0.75rem;
-            text-align: center;
-            padding: 0.6rem 0.3rem;
-            font-style: italic;
-        }
-        .footer-note {
-            margin-top: 1rem;
-            text-align: center;
-            color: #94a3b8;
-            font-size: 0.7rem;
-            border-top: 1px solid #e2e8f0;
-            padding-top: 0.8rem;
-        }
+/* 赛程配置 */
+.race-config{background:#f8fafc;border:1px solid #e2e8f0;border-radius:1rem;padding:.9rem 1rem;display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.race-config .cfg-item{display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:#334155}
+.race-config input[type=number]{width:70px;padding:.35rem .5rem;border:1px solid #cbd5e1;border-radius:.6rem;font-size:.8rem;text-align:center}
+.race-config select{padding:.35rem .5rem;border:1px solid #cbd5e1;border-radius:.6rem;font-size:.8rem;background:#fff}
+.race-config .mini-btn{background:#3b82f6;border:none;border-radius:2rem;padding:.4rem 1rem;color:#fff;font-size:.78rem;font-weight:500;cursor:pointer}
+.race-config .mini-btn:active{transform:scale(.97)}
 
-        /* ---------- 点击弹出菜单样式 ---------- */
-        .assign-menu-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0,0,0,0.35);
-            backdrop-filter: blur(2px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            padding: 1rem;
-        }
-        .assign-menu {
-            background: white;
-            border-radius: 1.5rem;
-            padding: 1.2rem 1rem 1rem 1rem;
-            width: 100%;
-            max-width: 300px;
-            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
-            animation: fadeIn 0.15s ease-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
-        }
-        .assign-menu h3 {
-            font-size: 1rem;
-            font-weight: 600;
-            color: #0f172a;
-            margin-bottom: 0.2rem;
-            text-align: center;
-        }
-        .assign-menu .player-to-assign {
-            text-align: center;
-            font-size: 0.9rem;
-            color: #3b82f6;
-            font-weight: 500;
-            margin-bottom: 1rem;
-            background: #f8fafc;
-            padding: 0.3rem 0.6rem;
-            border-radius: 2rem;
-            display: inline-block;
-            margin-left: auto;
-            margin-right: auto;
-            display: table;
-        }
-        .assign-options {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-        .assign-option {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 1rem;
-            padding: 0.7rem 1rem;
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: #1e293b;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            transition: all 0.1s;
-        }
-        .assign-option:active {
-            transform: scale(0.98);
-        }
-        .assign-option .team-color-badge {
-            width: 16px;
-            height: 16px;
-            border-radius: 4px;
-            margin-right: 0.5rem;
-        }
-        .assign-option[data-team-index="0"] .team-color-badge { background: #ffffff; border: 1px solid #94a3b8; }
-        .assign-option[data-team-index="1"] .team-color-badge { background: #ef4444; }
-        .assign-option[data-team-index="2"] .team-color-badge { background: #3b82f6; }
-        .assign-option[data-team-index="3"] .team-color-badge { background: #1e293b; }
-        .assign-option[data-team-index="4"] .team-color-badge { background: #22c55e; }
-        .assign-option .option-content {
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-        }
-        .assign-option .current-badge {
-            font-size: 0.65rem;
-            background: #dbeafe;
-            color: #1e40af;
-            padding: 0.15rem 0.5rem;
-            border-radius: 1rem;
-        }
-        .assign-option:hover:not(:disabled) {
-            background: #eef2f6;
-        }
-        .assign-option:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        .assign-cancel {
-            margin-top: 1rem;
-            background: transparent;
-            border: 1px solid #e2e8f0;
-            border-radius: 1rem;
-            padding: 0.6rem;
-            width: 100%;
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: #64748b;
-            cursor: pointer;
-            transition: all 0.1s;
-        }
-        .assign-cancel:active {
-            background: #f1f5f9;
-        }
-        .assign-option .remove-player-option {
-            background: #fee2e2;
-            border-color: #fca5a5;
-            color: #b91c1c;
-            justify-content: center;
-        }
+/* 赛程面板 */
+.schedule-panel{background:#fff;border:1px solid #e2e8f0;border-radius:1rem;padding:.9rem 1rem}
+.schedule-panel h3{font-size:.95rem;font-weight:600;color:#1e293b;margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem}
+.schedule-list{display:flex;flex-direction:column;gap:.5rem;overflow:visible}
+.match-item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:.8rem;padding:.6rem .8rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem;font-size:.82rem;flex-wrap:wrap}
+.match-item.finished{background:#f0fdf4;border-color:#bbf7d0}
+.match-teams{display:flex;align-items:center;gap:.5rem;font-weight:600;color:#0f172a;flex-wrap:wrap}
+.match-team{display:inline-flex;align-items:center;gap:.3rem}
+.match-team .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.match-time{font-size:.7rem;color:#64748b;white-space:nowrap}
+.match-score{font-weight:700;color:#0f172a;background:#fff;border:1px solid #e2e8f0;border-radius:.5rem;padding:.15rem .6rem;font-size:.8rem}
+.record-btn{background:#3b82f6;border:none;border-radius:2rem;padding:.3rem .8rem;color:#fff;font-size:.72rem;font-weight:500;cursor:pointer;white-space:nowrap}
+.record-btn.finished{background:#10b981;cursor:default}
+.record-btn:active{transform:scale(.96)}
 
-        /* 手机端布局调整 */
-        @media (max-width: 700px) {
-            .app {
-                padding: 0.9rem 0.7rem 1.2rem 0.7rem;
-            }
-            .main-layout {
-                flex-direction: column;
-            }
-            .pool-section {
-                min-width: auto;
-            }
-            .pool-list {
-                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-                gap: 0.4rem;
-            }
-            .teams-grid {
-                grid-template-columns: 1fr;
-            }
-            .team-count-selector {
-                flex-wrap: wrap;
-                padding: 0.4rem;
-            }
-            .team-controls {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            .team-count-selector {
-                justify-content: center;
-            }
-        }
-    </style>
+/* ===== 榜单布局 ===== */
+.stats-wrapper{display:flex;flex-direction:column;gap:1rem;margin-top:.2rem}
+.standings-panel{
+    width:100%;
+    background:#fff;
+    border:1px solid #e2e8f0;
+    border-radius:1rem;
+    padding:1.1rem 1.2rem;
+}
+.standings-panel h3{
+    font-size:1.1rem;
+    font-weight:700;
+    color:#1e293b;
+    margin-bottom:.8rem;
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+}
+.standings-panel .stats-table{font-size:.95rem}
+.standings-panel .stats-table th{padding:.55rem .6rem;font-size:.85rem}
+.standings-panel .stats-table td{padding:.55rem .6rem;font-size:.95rem}
+.standings-panel .stats-table td strong{font-size:1.05rem}
+
+.rank-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1rem;
+}
+.rank-panel{
+    background:#fff;
+    border:1px solid #e2e8f0;
+    border-radius:1rem;
+    padding:1rem 1.1rem;
+    min-width:0;
+}
+.rank-panel h3{
+    font-size:1rem;
+    font-weight:700;
+    color:#1e293b;
+    margin-bottom:.7rem;
+    display:flex;
+    align-items:center;
+    gap:.4rem;
+}
+.rank-panel .stats-table{font-size:.88rem}
+.rank-panel .stats-table th{padding:.45rem .5rem}
+.rank-panel .stats-table td{padding:.45rem .5rem}
+
+.stats-table{width:100%;border-collapse:collapse}
+.stats-table th{text-align:left;color:#64748b;font-weight:500;border-bottom:1px solid #e2e8f0}
+.stats-table td{border-bottom:1px solid #f1f5f9;color:#0f172a}
+.stats-table tr:last-child td{border-bottom:none}
+.badge-king{background:#fef3c7;color:#b45309;font-size:.68rem;padding:.12rem .5rem;border-radius:1rem;font-weight:600;margin-left:.35rem}
+.medal{font-size:1rem;margin-right:.3rem;vertical-align:middle}
+
+/* 弹窗 */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:2000;padding:1rem}
+.modal{background:#fff;border-radius:1.5rem;padding:1.2rem 1rem 1rem;width:100%;max-width:340px;box-shadow:0 30px 60px rgba(0,0,0,.35);animation:fadeIn .15s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.modal h3{font-size:1rem;font-weight:600;color:#0f172a;margin-bottom:.7rem;text-align:center}
+.modal .actions{display:flex;gap:.5rem;margin-top:.8rem}
+.modal .actions button{flex:1;border-radius:1rem;padding:.6rem;font-size:.85rem;font-weight:500;cursor:pointer;border:1px solid #e2e8f0;background:#f8fafc;color:#334155}
+.modal .actions button.primary{background:#3b82f6;border-color:#3b82f6;color:#fff}
+.modal .actions button.danger{background:#dc2626;border-color:#dc2626;color:#fff}
+.modal .actions button:active{transform:scale(.97)}
+.assign-options{display:flex;flex-direction:column;gap:.5rem}
+.assign-option{background:#f8fafc;border:1px solid #e2e8f0;border-radius:1rem;padding:.7rem 1rem;font-size:.9rem;font-weight:500;color:#1e293b;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+.assign-option:active{transform:scale(.98)}
+.assign-option .team-color-badge{width:16px;height:16px;border-radius:4px;margin-right:.5rem}
+.assign-option[data-team-index="0"] .team-color-badge{background:#fff;border:1px solid #94a3b8}
+.assign-option[data-team-index="1"] .team-color-badge{background:#ef4444}
+.assign-option[data-team-index="2"] .team-color-badge{background:#3b82f6}
+.assign-option[data-team-index="3"] .team-color-badge{background:#1e293b}
+.assign-option[data-team-index="4"] .team-color-badge{background:#22c55e}
+.assign-option .option-content{display:flex;align-items:center;gap:.6rem}
+.assign-option:disabled{opacity:.5;cursor:not-allowed}
+.assign-cancel{margin-top:1rem;background:transparent;border:1px solid #e2e8f0;border-radius:1rem;padding:.6rem;width:100%;font-size:.9rem;font-weight:500;color:#64748b;cursor:pointer}
+.assign-option.remove-player-option{background:#fee2e2;border-color:#fca5a5;color:#b91c1c;justify-content:center}
+.footer-note{margin-top:1rem;text-align:center;color:#94a3b8;font-size:.7rem;border-top:1px solid #e2e8f0;padding-top:.8rem}
+
+/* 比分 + 控件 */
+.score-control{display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid #e2e8f0;border-radius:1rem;padding:.55rem .9rem}
+.score-control .score-label{font-size:.9rem;font-weight:600;color:#1e293b;display:flex;align-items:center;gap:.4rem}
+.score-control .score-btns{display:flex;align-items:center;gap:.7rem}
+.score-control .score-btns button{width:34px;height:34px;border-radius:50%;border:1px solid #3b82f6;background:#3b82f6;color:#fff;font-size:1.25rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.score-control .score-btns button:active{transform:scale(.92)}
+.score-control .score-value{font-size:1.2rem;font-weight:800;color:#0f172a;min-width:28px;text-align:center}
+
+/* 进球事件行 */
+.goal-row{display:flex;gap:.35rem;align-items:center;background:#f8fafc;border-radius:.6rem;padding:.35rem;flex-wrap:wrap}
+.goal-row select{padding:.32rem;border:1px solid #cbd5e1;border-radius:.5rem;font-size:.75rem;flex:1;min-width:85px}
+.goal-row select.placeholder{color:#94a3b8}
+.goal-row .own-goal-check{display:flex;align-items:center;gap:.25rem;font-size:.7rem;color:#b91c1c;white-space:nowrap}
+.goal-row .ev-remove{background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:.95rem;padding:0 .25rem}
+
+@media(max-width:900px){
+    .rank-row{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+.app{padding:.9rem .7rem 1.2rem}
+.main-layout{flex-direction:column}
+.teams-section{min-width:auto}
+.pool-list{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.4rem}
+.teams-grid{grid-template-columns:1fr}
+.team-controls{flex-direction:column;align-items:stretch}
+.team-count-selector{justify-content:center}
+.standings-panel{padding:.9rem .8rem}
+.rank-panel{padding:.85rem .8rem}
+}
+</style>
 </head>
 <body>
 <div class="app">
-    <h1>
-        <span>⚽ 总决赛分组工具</span>
-    </h1>
+<h1><span>⚽ 总决赛分组</span></h1>
 
-    <div class="main-layout">
-        <!-- 左侧球员池 -->
-        <div class="pool-section">
-            <div class="section-header">
-                <h2>
-                    <span>📋</span> 球员池
-                </h2>
-            </div>
-            <div class="add-player-form">
-                <input type="text" id="playerNameInput" placeholder="输入球员姓名" maxlength="20" autocomplete="off">
-                <button id="addPlayerBtn">
-                    <span>➕</span> 添加
-                </button>
-            </div>
-            <div class="pool-container">
-                <div class="pool-list" id="poolList">
-                    <!-- 动态生成球员列表 -->
-                </div>
-            </div>
+<!-- 顶部球员池 -->
+<div class="pool-section">
+<div class="section-header"><h2><span>📋</span> 球员池 <span id="poolCountHint" style="font-size:.7rem;font-weight:400;color:#64748b"></span></h2></div>
+<div class="add-player-form">
+<input type="text" id="playerNameInput" placeholder="输入球员姓名" maxlength="20" autocomplete="off">
+<button id="addPlayerBtn"><span>➕</span> 添加</button>
+</div>
+<div class="pool-container"><div class="pool-list" id="poolList"></div></div>
+</div>
+
+<div class="main-layout">
+<!-- 队伍区 -->
+<div class="teams-section">
+<div class="team-controls">
+<div class="team-count-selector">
+<label>队伍数量：</label>
+<div class="team-count-buttons" id="teamCountButtons">
+<button class="team-count-btn" data-count="1">1</button>
+<button class="team-count-btn" data-count="2">2</button>
+<button class="team-count-btn" data-count="3">3</button>
+<button class="team-count-btn" data-count="4">4</button>
+<button class="team-count-btn" data-count="5">5</button>
+</div>
+</div>
+<button class="reset-btn" id="resetTeamsBtn"><span>🔄</span> 清空队伍</button>
+<button class="reset-all-btn" id="resetAllBtn"><span>⚠️</span> 重置全部</button>
+</div>
+
+<div class="teams-grid" id="teamsGrid"></div>
+
+<!-- 赛程配置 -->
+<div class="race-config" id="raceConfig">
+<div class="cfg-item">⏱️ 每场 <input type="number" id="matchMinutes" value="10" min="1" max="60"> 分钟</div>
+<div class="cfg-item">🕒 总时长 <input type="number" id="totalHours" value="3" min="0.5" max="12" step="0.5"> 小时</div>
+<div class="cfg-item">🔁 循环次数
+<select id="roundCount">
+<option value="1">1循环</option>
+<option value="2" selected>2循环</option>
+<option value="3">3循环</option>
+<option value="4">4循环</option>
+</select>
+</div>
+<button class="mini-btn" id="generateScheduleBtn">生成赛程</button>
+</div>
+
+<div class="schedule-panel">
+<h3><span>📅</span> 对战顺序 <span id="scheduleMeta" style="font-size:.7rem;font-weight:400;color:#64748b;margin-left:.4rem"></span></h3>
+<div class="schedule-list" id="scheduleList"><div style="color:#94a3b8;font-size:.8rem;padding:.5rem">点击“生成赛程”后显示对战顺序</div></div>
+</div>
+
+<!-- 榜单 -->
+<div class="stats-wrapper">
+    <div class="standings-panel">
+        <h3><span>🏆</span> 球队积分榜</h3>
+        <table class="stats-table" id="teamStandingsTable">
+            <thead>
+                <tr>
+                    <th>球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>进</th><th>失</th><th>积分</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div class="rank-row">
+        <div class="rank-panel">
+            <h3><span>⚽</span> 射手榜</h3>
+            <table class="stats-table" id="scorerTable">
+                <thead><tr><th>球员</th><th>进球</th></tr></thead>
+                <tbody></tbody>
+            </table>
         </div>
-
-        <!-- 右侧队伍区域 -->
-        <div class="teams-section">
-            <div class="team-controls">
-                <div class="team-count-selector">
-                    <label>队伍数量：</label>
-                    <div class="team-count-buttons" id="teamCountButtons">
-                        <button class="team-count-btn" data-count="1">1</button>
-                        <button class="team-count-btn" data-count="2">2</button>
-                        <button class="team-count-btn" data-count="3">3</button>
-                        <button class="team-count-btn" data-count="4">4</button>
-                        <button class="team-count-btn" data-count="5">5</button>
-                    </div>
-                </div>
-                <button class="reset-btn" id="resetTeamsBtn">
-                    <span>🔄</span> 重置
-                </button>
-            </div>
-
-            <div class="teams-grid" id="teamsGrid">
-                <!-- 动态生成5个队伍卡片 -->
-            </div>
+        <div class="rank-panel">
+            <h3><span>🎯</span> 助攻榜</h3>
+            <table class="stats-table" id="assistTable">
+                <thead><tr><th>球员</th><th>助攻</th></tr></thead>
+                <tbody></tbody>
+            </table>
         </div>
     </div>
 </div>
 
+</div>
+</div>
+
+<div class="footer-note">💡 点击球员池球员 → 选择队伍并自动从池中移除 · 比分用 + 增加，删除进球记录自动减分 · 助攻者排除已选进球者</div>
+</div>
+
 <script>
-    (function() {
-        // ---------- 数据 ----------
-        let playerPool = [];          // [{ id, name }]
-        let teams = [[], [], [], [], []];  // 每队存储球员ID数组
-        let teamCount = 3;
-        let nextPlayerId = 1;
+(function(){
+const STORAGE_KEY='player-match-tool-v10';
+const TEAM_NAMES=['白色','红色','蓝色','黑色','绿色'];
+const TEAM_COLORS=['#ffffff','#ef4444','#3b82f6','#1e293b','#22c55e'];
 
-        const TEAM_NAMES = ['白色', '红色', '蓝色', '黑色', '绿色'];
-        const TEAM_COLORS = ['#ffffff', '#ef4444', '#3b82f6', '#1e293b', '#22c55e'];
+let state={
+    playerPool:[],
+    teams:[[],[],[],[],[]],
+    teamCount:3,
+    nextPlayerId:1,
+    matches:[],
+    scheduleGenerated:false
+};
 
-        // DOM
-        const poolList = document.getElementById('poolList');
-        const playerNameInput = document.getElementById('playerNameInput');
-        const addPlayerBtn = document.getElementById('addPlayerBtn');
-        const teamsGrid = document.getElementById('teamsGrid');
-        const teamCountButtons = document.getElementById('teamCountButtons');
-        const resetTeamsBtn = document.getElementById('resetTeamsBtn');
+const poolList=document.getElementById('poolList');
+const poolCountHint=document.getElementById('poolCountHint');
+const playerNameInput=document.getElementById('playerNameInput');
+const addPlayerBtn=document.getElementById('addPlayerBtn');
+const teamsGrid=document.getElementById('teamsGrid');
+const teamCountButtons=document.getElementById('teamCountButtons');
+const resetTeamsBtn=document.getElementById('resetTeamsBtn');
+const resetAllBtn=document.getElementById('resetAllBtn');
+const scheduleList=document.getElementById('scheduleList');
+const scheduleMeta=document.getElementById('scheduleMeta');
+const generateScheduleBtn=document.getElementById('generateScheduleBtn');
+const matchMinutesInput=document.getElementById('matchMinutes');
+const totalHoursInput=document.getElementById('totalHours');
+const roundCountSelect=document.getElementById('roundCount');
+const teamStandingsTbody=document.querySelector('#teamStandingsTable tbody');
+const scorerTbody=document.querySelector('#scorerTable tbody');
+const assistTbody=document.querySelector('#assistTable tbody');
 
-        // 辅助: 根据ID获取球员名
-        function getPlayerNameById(id) {
-            const p = playerPool.find(p => p.id === id);
-            return p ? p.name : '未知';
-        }
+function saveState(){
+    try{
+        localStorage.setItem(STORAGE_KEY,JSON.stringify({
+            playerPool:state.playerPool,
+            teams:state.teams,
+            teamCount:state.teamCount,
+            nextPlayerId:state.nextPlayerId,
+            matches:state.matches,
+            scheduleGenerated:state.scheduleGenerated
+        }));
+    }catch(e){}
+}
+function loadState(){
+    try{
+        const raw=localStorage.getItem(STORAGE_KEY);
+        if(!raw) return false;
+        const data=JSON.parse(raw);
+        state.playerPool=data.playerPool||[];
+        state.teams=data.teams||[[],[],[],[],[]];
+        while(state.teams.length<5) state.teams.push([]);
+        state.teamCount=data.teamCount||3;
+        state.nextPlayerId=data.nextPlayerId||1;
+        state.matches=data.matches||[];
+        state.scheduleGenerated=!!data.scheduleGenerated;
+        return true;
+    }catch(e){return false;}
+}
+function escapeHtml(text){const div=document.createElement('div');div.textContent=text;return div.innerHTML;}
+function getPlayerNameById(id){const p=state.playerPool.find(p=>p.id===id);return p?p.name:'未知';}
+function getTeamPlayers(teamIndex){return state.teams[teamIndex].map(id=>state.playerPool.find(p=>p.id===id)).filter(Boolean);}
+function getTeamName(index){return TEAM_NAMES[index]+'队';}
+function getAssignedPlayerIds(){const set=new Set();state.teams.forEach(t=>t.forEach(id=>set.add(id)));return set;}
 
-        // 辅助: 转义HTML
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
+// ---------- 球员池 ----------
+function renderPool(){
+    const assigned=getAssignedPlayerIds();
+    const available=state.playerPool.filter(p=>!assigned.has(p.id));
+    poolCountHint.textContent=`（可分配 ${available.length} 人 / 总 ${state.playerPool.length} 人）`;
+    if(available.length===0){
+        poolList.innerHTML=`<div class="empty-pool-message">✨ ${state.playerPool.length===0?'球员池空空如也，添加一些球员吧':'所有球员都已分配到队伍中'}</div>`;
+        return;
+    }
+    poolList.innerHTML=available.map(player=>`
+        <div class="player-item" data-player-id="${player.id}">
+            <span class="player-name">
+                <span class="player-avatar">${escapeHtml(player.name.charAt(0).toUpperCase())}</span>
+                ${escapeHtml(player.name)}
+            </span>
+            <button class="delete-btn" data-player-id="${player.id}" title="从池中删除">✕</button>
+        </div>
+    `).join('');
+    poolList.querySelectorAll('.player-item').forEach(el=>{
+        el.addEventListener('click',e=>{
+            if(e.target.closest('.delete-btn')) return;
+            openAssignMenu(parseInt(el.dataset.playerId));
+        });
+    });
+    poolList.querySelectorAll('.delete-btn').forEach(btn=>{
+        btn.addEventListener('click',e=>{
+            e.stopPropagation();
+            removePlayerFromPool(parseInt(btn.dataset.playerId));
+        });
+    });
+}
 
-        // ---------- 渲染球员池 ----------
-        function renderPool() {
-            if (playerPool.length === 0) {
-                poolList.innerHTML = `<div class="empty-pool-message">✨ 球员池空空如也，添加一些球员吧</div>`;
-                return;
-            }
-            poolList.innerHTML = playerPool.map(player => {
-                return `
-                    <div class="player-item" data-player-id="${player.id}">
-                        <span class="player-name">
-                            <span class="player-avatar">${escapeHtml(player.name.charAt(0).toUpperCase())}</span>
-                            ${escapeHtml(player.name)}
-                        </span>
-                        <button class="delete-btn" data-player-id="${player.id}" title="从池中删除">✕</button>
-                    </div>
-                `;
+function removePlayerFromPool(id){
+    state.playerPool=state.playerPool.filter(p=>p.id!==id);
+    state.teams.forEach((t,i)=>{state.teams[i]=t.filter(pid=>pid!==id);});
+    saveState();renderPool();renderTeams();renderStats();
+}
+
+function addPlayer(){
+    const rawName=playerNameInput.value.trim();
+    if(!rawName){alert('请输入球员姓名');return;}
+    let finalName=rawName,counter=1;
+    while(state.playerPool.some(p=>p.name===finalName)){
+        finalName=`${rawName} (${counter})`;counter++;
+    }
+    state.playerPool.push({id:state.nextPlayerId++,name:finalName});
+    playerNameInput.value='';
+    saveState();renderPool();
+}
+
+// ---------- 队伍 ----------
+function renderTeams(){
+    while(state.teams.length<5) state.teams.push([]);
+    state.teams=state.teams.slice(0,5);
+    let html='';
+    for(let i=0;i<5;i++){
+        const playerIds=state.teams[i]||[];
+        const visibleClass=i<state.teamCount?'':'hidden-team';
+        let playersHtml='';
+        if(playerIds.length===0){
+            playersHtml=`<div class="empty-team-hint">点击球员池中的球员进行分配</div>`;
+        }else{
+            playersHtml=playerIds.map(pid=>{
+                const name=getPlayerNameById(pid);
+                return `<div class="team-player-item">
+                    <span class="team-player-name">
+                        <span class="player-avatar" style="width:20px;height:20px;font-size:.65rem;">${escapeHtml(name.charAt(0).toUpperCase())}</span>
+                        ${escapeHtml(name)}
+                    </span>
+                    <button class="remove-from-team" data-player-id="${pid}" data-team-index="${i}">✕</button>
+                </div>`;
             }).join('');
+        }
+        html+=`<div class="team-card ${visibleClass}" data-team-index="${i}">
+            <div class="team-header">
+                <span class="team-name"><span class="team-color-dot"></span>${TEAM_NAMES[i]}队</span>
+                <span class="team-player-count">${playerIds.length}人</span>
+            </div>
+            <div class="team-players">${playersHtml}</div>
+        </div>`;
+    }
+    teamsGrid.innerHTML=html;
+    teamsGrid.querySelectorAll('.remove-from-team').forEach(btn=>{
+        btn.addEventListener('click',e=>{
+            e.stopPropagation();
+            const pid=parseInt(btn.dataset.playerId);
+            const ti=parseInt(btn.dataset.teamIndex);
+            state.teams[ti]=state.teams[ti].filter(id=>id!==pid);
+            saveState();renderTeams();renderPool();
+        });
+    });
+}
 
-            // 点击球员项 -> 打开分配菜单
-            document.querySelectorAll('.player-item').forEach(el => {
-                el.addEventListener('click', (e) => {
-                    // 如果点击的是删除按钮，不触发
-                    if (e.target.closest('.delete-btn')) return;
-                    const playerId = parseInt(el.dataset.playerId);
-                    openAssignMenu(playerId);
-                });
+// ---------- 分配菜单 ----------
+function openAssignMenu(playerId){
+    const player=state.playerPool.find(p=>p.id===playerId);
+    if(!player) return;
+    for(let i=0;i<state.teams.length;i++){
+        if(state.teams[i].includes(playerId)) return;
+    }
+    const overlay=document.createElement('div');
+    overlay.className='modal-overlay';
+    let optionsHtml='';
+    for(let i=0;i<state.teamCount;i++){
+        optionsHtml+=`<button class="assign-option" data-team-index="${i}">
+            <span class="option-content"><span class="team-color-badge"></span><span>${TEAM_NAMES[i]}队</span></span>
+        </button>`;
+    }
+    overlay.innerHTML=`<div class="modal">
+        <h3>分配球员</h3>
+        <div style="text-align:center;font-size:.9rem;color:#3b82f6;font-weight:500;margin-bottom:.8rem;background:#f8fafc;padding:.3rem .6rem;border-radius:2rem;">${escapeHtml(player.name)}</div>
+        <div class="assign-options">${optionsHtml}</div>
+        <button class="assign-cancel">取消</button>
+    </div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelectorAll('.assign-option').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+            const ti=parseInt(btn.dataset.teamIndex);
+            if(!isNaN(ti)&&ti>=0&&ti<state.teamCount){
+                state.teams[ti].push(playerId);
+                saveState();renderTeams();renderPool();
+            }
+            closeMenu();
+        });
+    });
+    overlay.querySelector('.assign-cancel').addEventListener('click',closeMenu);
+    // 分配球员弹窗允许点遮罩关闭（保持不变）
+    overlay.addEventListener('click',e=>{if(e.target===overlay) closeMenu();});
+    function closeMenu(){overlay.remove();}
+}
+
+// ---------- 赛程生成 ----------
+function generateSchedule(){
+    const activeTeams=state.teamCount;
+    if(activeTeams<2){alert('至少需要2支队伍才能生成赛程');return;}
+    for(let i=0;i<activeTeams;i++){
+        if(state.teams[i].length===0){alert(`${TEAM_NAMES[i]}队没有球员，请先分配`);return;}
+    }
+    const matchMinutes=parseInt(matchMinutesInput.value)||10;
+    const totalHours=parseFloat(totalHoursInput.value)||3;
+    const rounds=parseInt(roundCountSelect.value)||2;
+    const totalMinutes=totalHours*60;
+    const maxMatches=Math.floor(totalMinutes/matchMinutes);
+
+    let singleRoundPairs=[];
+    if(activeTeams===2){
+        singleRoundPairs=[{teamA:0,teamB:1}];
+    }else if(activeTeams===3){
+        singleRoundPairs=[{teamA:0,teamB:1},{teamA:0,teamB:2},{teamA:1,teamB:2}];
+    }else if(activeTeams===4){
+        singleRoundPairs=[
+            {teamA:0,teamB:1},{teamA:2,teamB:3},
+            {teamA:0,teamB:2},{teamA:1,teamB:3},
+            {teamA:1,teamB:2},{teamA:0,teamB:3}
+        ];
+    }else{
+        singleRoundPairs=[];
+        for(let i=0;i<5;i++){for(let j=i+1;j<5;j++){singleRoundPairs.push({teamA:i,teamB:j});}}
+    }
+
+    let allPairs=[];
+    for(let r=0;r<rounds;r++){
+        for(const p of singleRoundPairs){
+            allPairs.push({teamA:p.teamA,teamB:p.teamB,round:r+1});
+        }
+    }
+    const scheduled=allPairs.slice(0,maxMatches).map((p,idx)=>({
+        id:'m'+idx,teamA:p.teamA,teamB:p.teamB,round:p.round,
+        scoreA:0,scoreB:0,finished:false,events:[]
+    }));
+
+    state.matches=scheduled;
+    state.scheduleGenerated=true;
+    saveState();renderSchedule();renderStats();
+    scheduleMeta.textContent=`共 ${scheduled.length} 场 · ${rounds}循环 · 每场${matchMinutes}分钟 · 总计${scheduled.length*matchMinutes}分钟`;
+}
+
+// ---------- 渲染赛程 ----------
+function renderSchedule(){
+    if(!state.matches||state.matches.length===0){
+        scheduleList.innerHTML=`<div style="color:#94a3b8;font-size:.8rem;padding:.5rem">点击“生成赛程”后显示对战顺序</div>`;
+        scheduleMeta.textContent='';
+        return;
+    }
+    scheduleList.innerHTML=state.matches.map((m,idx)=>{
+        const nameA=getTeamName(m.teamA),nameB=getTeamName(m.teamB);
+        const colorA=TEAM_COLORS[m.teamA],colorB=TEAM_COLORS[m.teamB];
+        const scoreText=m.finished?`${m.scoreA} : ${m.scoreB}`:'vs';
+        const roundTag=m.round?`第${m.round}循环 · `:'';
+        return `<div class="match-item ${m.finished?'finished':''}" data-match-id="${m.id}">
+            <div class="match-teams">
+                <span class="match-team"><span class="dot" style="background:${colorA}"></span>${nameA}</span>
+                <span class="match-score">${scoreText}</span>
+                <span class="match-team"><span class="dot" style="background:${colorB}"></span>${nameB}</span>
+                <span class="match-time">${roundTag}第${idx+1}场</span>
+            </div>
+            <button class="record-btn ${m.finished?'finished':''}" data-match-id="${m.id}">${m.finished?'已结束':'记录比分'}</button>
+        </div>`;
+    }).join('');
+    scheduleList.querySelectorAll('.record-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+            if(btn.classList.contains('finished')) return;
+            openRecordModal(btn.dataset.matchId);
+        });
+    });
+}
+
+// ---------- 记录比分弹窗 ----------
+function openRecordModal(matchId){
+    const match=state.matches.find(m=>m.id===matchId);
+    if(!match||match.finished) return;
+    const teamAPlayers=getTeamPlayers(match.teamA);
+    const teamBPlayers=getTeamPlayers(match.teamB);
+    if(teamAPlayers.length===0||teamBPlayers.length===0){alert('双方队伍必须有球员');return;}
+
+    // 生成下拉选项：进球者默认不选中（带 placeholder 选项 value=""）
+    function scorerOptions(players){
+        let html=`<option value="" disabled selected hidden>请选择球员</option>`;
+        players.forEach(p=>{
+            html+=`<option value="${p.id}">${escapeHtml(p.name)}</option>`;
+        });
+        return html;
+    }
+    // 助攻选项：排除已选进球者
+    function assistOptions(players,excludeId){
+        let html=`<option value="0">— 无 —</option>`;
+        players.forEach(p=>{
+            if(excludeId&&p.id===excludeId) return;
+            html+=`<option value="${p.id}">${escapeHtml(p.name)}</option>`;
+        });
+        return html;
+    }
+
+    let workingScoreA=match.scoreA||0;
+    let workingScoreB=match.scoreB||0;
+    let eventRows=[];
+
+    if(match.events&&match.events.length>0){
+        match.events.forEach(ev=>{
+            eventRows.push({
+                teamSide:ev.teamSide||'A',
+                scorerId:ev.scorerId?String(ev.scorerId):'',   // 空字符串表示未选
+                assistId:ev.assistId?String(ev.assistId):'0',
+                isOwnGoal:!!ev.isOwnGoal
             });
+        });
+        const aInEvents=eventRows.filter(r=>r.teamSide==='A').length;
+        const bInEvents=eventRows.filter(r=>r.teamSide==='B').length;
+        for(let i=aInEvents;i<workingScoreA;i++) eventRows.push({teamSide:'A',scorerId:'',assistId:'0',isOwnGoal:false});
+        for(let i=bInEvents;i<workingScoreB;i++) eventRows.push({teamSide:'B',scorerId:'',assistId:'0',isOwnGoal:false});
+    }else{
+        for(let i=0;i<workingScoreA;i++) eventRows.push({teamSide:'A',scorerId:'',assistId:'0',isOwnGoal:false});
+        for(let i=0;i<workingScoreB;i++) eventRows.push({teamSide:'B',scorerId:'',assistId:'0',isOwnGoal:false});
+    }
 
-            // 删除按钮
-            document.querySelectorAll('.delete-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const id = parseInt(btn.dataset.playerId);
-                    removePlayerFromPool(id);
-                });
-            });
-        }
-
-        // ---------- 从池中移除球员 (同时从所有队伍移除) ----------
-        function removePlayerFromPool(id) {
-            playerPool = playerPool.filter(p => p.id !== id);
-            teams.forEach((team, idx) => {
-                teams[idx] = team.filter(playerId => playerId !== id);
-            });
-            renderPool();
-            renderTeams();
-        }
-
-        // ---------- 添加球员 ----------
-        function addPlayer() {
-            const rawName = playerNameInput.value.trim();
-            if (!rawName) {
-                alert('请输入球员姓名');
-                return;
-            }
-            let baseName = rawName;
-            let finalName = baseName;
-            let counter = 1;
-            while (playerPool.some(p => p.name === finalName)) {
-                finalName = `${baseName} (${counter})`;
-                counter++;
-            }
-            const newPlayer = { id: nextPlayerId++, name: finalName };
-            playerPool.push(newPlayer);
-            playerNameInput.value = '';
-            renderPool();
-        }
-
-        // ---------- 渲染队伍区域 ----------
-        function renderTeams() {
-            while (teams.length < 5) teams.push([]);
-            teams = teams.slice(0, 5);
-
-            let html = '';
-            for (let i = 0; i < 5; i++) {
-                const teamName = TEAM_NAMES[i];
-                const playerIds = teams[i] || [];
-                const visibleClass = i < teamCount ? '' : 'hidden-team';
-
-                let playersHtml = '';
-                if (playerIds.length === 0) {
-                    playersHtml = `<div class="empty-team-hint">点击球员池中的球员进行分配</div>`;
-                } else {
-                    playersHtml = playerIds.map(playerId => {
-                        const playerName = getPlayerNameById(playerId);
-                        return `
-                            <div class="team-player-item" data-player-id="${playerId}">
-                                <span class="team-player-name">
-                                    <span class="player-avatar" style="width:20px;height:20px;font-size:0.65rem;">${escapeHtml(playerName.charAt(0).toUpperCase())}</span>
-                                    ${escapeHtml(playerName)}
-                                </span>
-                                <button class="remove-from-team" data-player-id="${playerId}" data-team-index="${i}" title="移出队伍">✕</button>
-                            </div>
-                        `;
-                    }).join('');
-                }
-
-                html += `
-                    <div class="team-card ${visibleClass}" data-team-index="${i}">
-                        <div class="team-header">
-                            <span class="team-name">
-                                <span class="team-color-dot"></span>
-                                ${teamName}队
-                            </span>
-                            <span class="team-player-count">${playerIds.length}人</span>
-                        </div>
-                        <div class="team-players" data-team-index="${i}">
-                            ${playersHtml}
-                        </div>
-                    </div>
-                `;
-            }
-            teamsGrid.innerHTML = html;
-
-            // 移出队伍按钮
-            document.querySelectorAll('.remove-from-team').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const playerId = parseInt(btn.dataset.playerId);
-                    const teamIndex = parseInt(btn.dataset.teamIndex);
-                    removePlayerFromTeam(playerId, teamIndex);
-                });
-            });
-        }
-
-        // ---------- 从队伍移除球员 ----------
-        function removePlayerFromTeam(playerId, teamIndex) {
-            if (teamIndex < 0 || teamIndex >= teams.length) return;
-            teams[teamIndex] = teams[teamIndex].filter(id => id !== playerId);
-            renderTeams();
-        }
-
-        // ---------- 打开分配菜单 ----------
-        function openAssignMenu(playerId) {
-            // 查找球员
-            const player = playerPool.find(p => p.id === playerId);
-            if (!player) return;
-
-            // 查找该球员当前所在队伍索引 (如果已在某队)
-            let currentTeamIndex = -1;
-            for (let i = 0; i < teams.length; i++) {
-                if (teams[i].includes(playerId)) {
-                    currentTeamIndex = i;
-                    break;
-                }
-            }
-
-            // 创建覆盖层
-            const overlay = document.createElement('div');
-            overlay.className = 'assign-menu-overlay';
-
-            // 菜单内容
-            let optionsHtml = '';
-            for (let i = 0; i < teamCount; i++) {
-                const isCurrent = (i === currentTeamIndex);
-                const disabled = isCurrent ? 'disabled' : '';
-                const currentBadge = isCurrent ? '<span class="current-badge">当前</span>' : '';
-                optionsHtml += `
-                    <button class="assign-option" data-team-index="${i}" ${disabled}>
-                        <span class="option-content">
-                            <span class="team-color-badge"></span>
-                            <span>${TEAM_NAMES[i]}队</span>
-                        </span>
-                        ${currentBadge}
-                    </button>
-                `;
-            }
-
-            // 如果球员已经在某个队伍，额外提供“移出队伍”选项
-            let removeOptionHtml = '';
-            if (currentTeamIndex !== -1) {
-                removeOptionHtml = `
-                    <button class="assign-option remove-player-option" data-remove="true">
-                        🗑️ 移出当前队伍 (放回池中)
-                    </button>
-                `;
-            }
-
-            const menuHtml = `
-                <div class="assign-menu">
-                    <h3>分配球员</h3>
-                    <div class="player-to-assign">${escapeHtml(player.name)}</div>
-                    <div class="assign-options">
-                        ${optionsHtml}
-                        ${removeOptionHtml}
-                    </div>
-                    <button class="assign-cancel">取消</button>
+    const overlay=document.createElement('div');
+    overlay.className='modal-overlay';
+    overlay.innerHTML=`<div class="modal" style="max-width:520px">
+        <h3>记录比分 · ${getTeamName(match.teamA)} vs ${getTeamName(match.teamB)}</h3>
+        <div style="display:flex;flex-direction:column;gap:.55rem;margin-bottom:.8rem">
+            <div class="score-control">
+                <span class="score-label"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${TEAM_COLORS[match.teamA]};"></span>${getTeamName(match.teamA)}</span>
+                <div class="score-btns">
+                    <span class="score-value" id="scoreAValue">${workingScoreA}</span>
+                    <button type="button" class="score-plus" data-side="A">+</button>
                 </div>
-            `;
+            </div>
+            <div class="score-control">
+                <span class="score-label"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${TEAM_COLORS[match.teamB]};"></span>${getTeamName(match.teamB)}</span>
+                <div class="score-btns">
+                    <span class="score-value" id="scoreBValue">${workingScoreB}</span>
+                    <button type="button" class="score-plus" data-side="B">+</button>
+                </div>
+            </div>
+        </div>
+        <div style="font-size:.78rem;color:#64748b;margin:.3rem 0">进球详情（顺序按点击 + 的先后排列；下拉仅显示该球所属球队球员；助攻下拉会排除已选进球者；删除记录会自动减分）</div>
+        <div id="goalEventsContainer" style="display:flex;flex-direction:column;gap:.4rem;max-height:300px;overflow-y:auto"></div>
+        <div class="actions">
+            <button class="cancel">取消</button>
+            <button class="primary" id="saveMatchBtn">保存并结束</button>
+        </div>
+    </div>`;
+    document.body.appendChild(overlay);
 
-            overlay.innerHTML = menuHtml;
-            document.body.appendChild(overlay);
+    const eventsContainer=overlay.querySelector('#goalEventsContainer');
+    const scoreAValueEl=overlay.querySelector('#scoreAValue');
+    const scoreBValueEl=overlay.querySelector('#scoreBValue');
 
-            // 绑定选项点击
-            overlay.querySelectorAll('.assign-option').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    // 如果是移出选项
-                    if (btn.dataset.remove === 'true') {
-                        if (currentTeamIndex !== -1) {
-                            removePlayerFromTeam(playerId, currentTeamIndex);
-                        }
-                        closeMenu();
-                        return;
-                    }
+    function getTeamPlayersBySide(side){return side==='A'?teamAPlayers:teamBPlayers;}
+    function updateScoreDisplay(){
+        scoreAValueEl.textContent=workingScoreA;
+        scoreBValueEl.textContent=workingScoreB;
+    }
 
-                    const teamIndex = parseInt(btn.dataset.teamIndex);
-                    if (!isNaN(teamIndex) && teamIndex >= 0 && teamIndex < teamCount) {
-                        // 检查该球员是否已在目标队伍 (通过disabled保证不会)
-                        if (!teams[teamIndex].includes(playerId)) {
-                            // 从原队伍移除
-                            if (currentTeamIndex !== -1) {
-                                teams[currentTeamIndex] = teams[currentTeamIndex].filter(id => id !== playerId);
-                            }
-                            // 加入新队伍
-                            teams[teamIndex].push(playerId);
-                            renderTeams();
-                        }
-                    }
-                    closeMenu();
-                });
+    function renderEventRows(){
+        eventsContainer.innerHTML=eventRows.map((row,idx)=>{
+            const sidePlayers=getTeamPlayersBySide(row.teamSide);
+            const scorerId=row.scorerId?parseInt(row.scorerId):null;
+
+            return `<div class="goal-row" data-row-idx="${idx}" data-side="${row.teamSide}">
+                <span style="font-size:.68rem;font-weight:600;color:${row.teamSide==='A'?'#1e40af':'#b91c1c'};min-width:32px">${row.teamSide==='A'?getTeamName(match.teamA):getTeamName(match.teamB)}</span>
+                <select class="ev-scorer ${!row.scorerId?'placeholder':''}">${scorerOptions(sidePlayers)}</select>
+                <select class="ev-assist">${assistOptions(sidePlayers,scorerId)}</select>
+                <label class="own-goal-check"><input type="checkbox" class="ev-own" ${row.isOwnGoal?'checked':''} style="width:auto"> 乌龙</label>
+                <button class="ev-remove">✕</button>
+            </div>`;
+        }).join('');
+
+        eventsContainer.querySelectorAll('[data-row-idx]').forEach((rowEl,idx)=>{
+            const row=eventRows[idx];
+            if(!row) return;
+            const scorerSel=rowEl.querySelector('.ev-scorer');
+            const assistSel=rowEl.querySelector('.ev-assist');
+            const ownChk=rowEl.querySelector('.ev-own');
+
+            // 回填进球者（若为空则保持 placeholder 选中）
+            if(row.scorerId) scorerSel.value=row.scorerId;
+            // 回填助攻
+            if(row.assistId) assistSel.value=row.assistId;
+            ownChk.checked=!!row.isOwnGoal;
+
+            // 进球者变化
+            scorerSel.addEventListener('change',()=>{
+                const newVal=scorerSel.value;
+                row.scorerId=newVal;
+                if(newVal) scorerSel.classList.remove('placeholder');
+                else scorerSel.classList.add('placeholder');
+                // 若助攻等于新进球者，清空
+                if(row.assistId&&row.assistId===newVal) row.assistId='0';
+                renderEventRows();
             });
 
-            // 取消按钮
-            overlay.querySelector('.assign-cancel').addEventListener('click', closeMenu);
-
-            // 点击覆盖层背景关闭
-            overlay.addEventListener('click', (e) => {
-                if (e.target === overlay) closeMenu();
+            assistSel.addEventListener('change',()=>{
+                row.assistId=assistSel.value;
             });
 
-            function closeMenu() {
-                overlay.remove();
+            ownChk.addEventListener('change',()=>{
+                row.isOwnGoal=ownChk.checked;
+            });
+        });
+
+        eventsContainer.querySelectorAll('.ev-remove').forEach(btn=>{
+            btn.addEventListener('click',()=>{
+                const rowEl=btn.closest('[data-row-idx]');
+                const idx=parseInt(rowEl.dataset.rowIdx);
+                const side=eventRows[idx].teamSide;
+                eventRows.splice(idx,1);
+                if(side==='A') workingScoreA=Math.max(0,workingScoreA-1);
+                else workingScoreB=Math.max(0,workingScoreB-1);
+                updateScoreDisplay();
+                renderEventRows();
+            });
+        });
+    }
+
+    // 点击 + ：按点击顺序追加到末尾
+    overlay.querySelectorAll('.score-plus').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+            const side=btn.dataset.side;
+            if(side==='A') workingScoreA++;
+            else workingScoreB++;
+            eventRows.push({
+                teamSide:side,
+                scorerId:'',
+                assistId:'0',
+                isOwnGoal:false
+            });
+            updateScoreDisplay();
+            renderEventRows();
+        });
+    });
+
+    renderEventRows();
+    updateScoreDisplay();
+
+    // 只允许通过取消/保存退出，点击遮罩不关闭
+    overlay.addEventListener('click',e=>{
+        // 不做任何关闭操作
+        e.stopPropagation();
+    });
+    overlay.querySelector('.cancel').addEventListener('click',()=>overlay.remove());
+
+    overlay.querySelector('#saveMatchBtn').addEventListener('click',()=>{
+        // 校验：每行必须选进球者或勾选乌龙
+        let invalidRows=[];
+        eventsContainer.querySelectorAll('[data-row-idx]').forEach((rowEl,idx)=>{
+            const scorerVal=rowEl.querySelector('.ev-scorer').value;
+            const scorerId=scorerVal?parseInt(scorerVal):0;
+            const isOwnGoal=rowEl.querySelector('.ev-own').checked;
+            if(!isOwnGoal&&!scorerId) invalidRows.push(idx+1);
+        });
+        if(invalidRows.length>0){
+            alert(`第 ${invalidRows.join('、')} 条进球记录未选择进球者，且未勾选乌龙球。请补全后再保存。`);
+            return;
+        }
+
+        match.scoreA=workingScoreA;
+        match.scoreB=workingScoreB;
+        match.finished=true;
+
+        const evs=[];
+        eventsContainer.querySelectorAll('[data-row-idx]').forEach((rowEl,idx)=>{
+            const row=eventRows[idx];
+            if(!row) return;
+            const scorerVal=rowEl.querySelector('.ev-scorer').value;
+            const scorerId=scorerVal?parseInt(scorerVal):null;
+            const assistVal=rowEl.querySelector('.ev-assist').value;
+            const assistId=assistVal&&assistVal!=='0'?parseInt(assistVal):null;
+            const isOwnGoal=rowEl.querySelector('.ev-own').checked;
+            if(isOwnGoal){
+                evs.push({type:'goal',teamSide:row.teamSide,scorerId:null,assistId:null,isOwnGoal:true});
+            }else if(scorerId){
+                evs.push({type:'goal',teamSide:row.teamSide,scorerId,assistId,isOwnGoal:false});
             }
+        });
+        match.events=evs;
+        saveState();
+        renderSchedule();
+        renderStats();
+        overlay.remove();
+    });
+}
+
+// ---------- 榜单统计 ----------
+function renderStats(){
+    const teamStats=[];
+    for(let i=0;i<state.teamCount;i++){
+        teamStats.push({index:i,name:getTeamName(i),played:0,win:0,draw:0,loss:0,gf:0,ga:0,points:0});
+    }
+    state.matches.forEach(m=>{
+        if(!m.finished) return;
+        const a=teamStats[m.teamA],b=teamStats[m.teamB];
+        if(!a||!b) return;
+        a.played++;b.played++;
+        a.gf+=m.scoreA;a.ga+=m.scoreB;b.gf+=m.scoreB;b.ga+=m.scoreA;
+        if(m.scoreA>m.scoreB){a.win++;a.points+=3;b.loss++;}
+        else if(m.scoreA<m.scoreB){b.win++;b.points+=3;a.loss++;}
+        else{a.draw++;a.points+=1;b.draw++;b.points+=1;}
+    });
+    teamStats.sort((x,y)=>y.points-x.points||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf);
+    teamStandingsTbody.innerHTML=teamStats.map(t=>`
+        <tr>
+            <td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${TEAM_COLORS[t.index]};margin-right:.35rem;vertical-align:middle"></span>${t.name}</td>
+            <td>${t.played}</td><td>${t.win}</td><td>${t.draw}</td><td>${t.loss}</td>
+            <td>${t.gf}</td><td>${t.ga}</td><td><strong>${t.points}</strong></td>
+        </tr>`).join('');
+
+    const scorerMap=new Map(),assistMap=new Map();
+    state.matches.forEach(m=>{
+        if(!m.finished||!m.events) return;
+        m.events.forEach(ev=>{
+            if(ev.type==='goal'&&!ev.isOwnGoal){
+                if(ev.scorerId) scorerMap.set(ev.scorerId,(scorerMap.get(ev.scorerId)||0)+1);
+                if(ev.assistId) assistMap.set(ev.assistId,(assistMap.get(ev.assistId)||0)+1);
+            }
+        });
+    });
+
+    const scorerArr=[...scorerMap.entries()].map(([id,n])=>({name:getPlayerNameById(id),n})).sort((a,b)=>b.n-a.n);
+    const assistArr=[...assistMap.entries()].map(([id,n])=>({name:getPlayerNameById(id),n})).sort((a,b)=>b.n-a.n);
+
+    function renderRankTable(arr,tbodyEl,label){
+        if(arr.length===0){
+            tbodyEl.innerHTML=`<tr><td colspan="2" style="color:#94a3b8;text-align:center">暂无${label}记录</td></tr>`;
+            return;
         }
+        const groups=[];
+        let lastVal=null,currentGroup=0;
+        arr.forEach(item=>{
+            if(item.n!==lastVal){currentGroup++;lastVal=item.n;}
+            item.group=currentGroup;
+        });
+        const medalMap={1:'🥇',2:'🥈',3:'🥉'};
+        tbodyEl.innerHTML=arr.map(item=>{
+            const medal=medalMap[item.group]||'';
+            const kingBadge=item.group===1&&item.n>0?`<span class="badge-king">${label}王</span>`:'';
+            return `<tr>
+                <td>${medal?`<span class="medal">${medal}</span>`:''}${escapeHtml(item.name)}${kingBadge}</td>
+                <td>${item.n}</td>
+            </tr>`;
+        }).join('');
+    }
+    renderRankTable(scorerArr,scorerTbody,'射手');
+    renderRankTable(assistArr,assistTbody,'助攻');
+}
 
-        // ---------- 更新队伍数量按钮状态 ----------
-        function updateTeamCountButtons() {
-            document.querySelectorAll('.team-count-btn').forEach(btn => {
-                const count = parseInt(btn.dataset.count);
-                if (count === teamCount) {
-                    btn.classList.add('active');
-                } else {
-                    btn.classList.remove('active');
-                }
-            });
-        }
+// ---------- 重置 ----------
+function resetTeams(){
+    state.teams=[[],[],[],[],[]];
+    state.matches=[];
+    state.scheduleGenerated=false;
+    saveState();renderTeams();renderPool();renderSchedule();renderStats();
+    scheduleMeta.textContent='';
+}
+function resetAll(){
+    const overlay=document.createElement('div');
+    overlay.className='modal-overlay';
+    overlay.innerHTML=`<div class="modal">
+        <h3>⚠️ 重置全部信息</h3>
+        <div style="font-size:.82rem;color:#475569;text-align:center;line-height:1.5;margin-bottom:.8rem">
+            将清空：球员池、队伍分配、赛程、所有比分与榜单数据。<br>此操作不可撤销，确定继续？
+        </div>
+        <div class="actions"><button class="cancel">取消</button><button class="danger" id="confirmResetAll">确认重置</button></div>
+    </div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelector('.cancel').addEventListener('click',()=>overlay.remove());
+    overlay.addEventListener('click',e=>{if(e.target===overlay) overlay.remove();});
+    overlay.querySelector('#confirmResetAll').addEventListener('click',()=>{
+        state.playerPool=[];state.teams=[[],[],[],[],[]];state.nextPlayerId=1;
+        state.matches=[];state.scheduleGenerated=false;state.teamCount=3;
+        localStorage.removeItem(STORAGE_KEY);
+        updateTeamCountButtons();renderPool();renderTeams();renderSchedule();renderStats();
+        scheduleMeta.textContent='';overlay.remove();
+    });
+}
+function updateTeamCountButtons(){
+    document.querySelectorAll('.team-count-btn').forEach(btn=>{
+        btn.classList.toggle('active',parseInt(btn.dataset.count)===state.teamCount);
+    });
+}
 
-        // ---------- 设置队伍数量 ----------
-        function setTeamCount(count) {
-            if (count < 1 || count > 5) return;
-            teamCount = count;
-            updateTeamCountButtons();
-            renderTeams();
-        }
+// ---------- 初始化 ----------
+function init(){
+    addPlayerBtn.addEventListener('click',addPlayer);
+    playerNameInput.addEventListener('keypress',e=>{if(e.key==='Enter'){e.preventDefault();addPlayer();}});
+    teamCountButtons.addEventListener('click',e=>{
+        const btn=e.target.closest('.team-count-btn');if(!btn) return;
+        const c=parseInt(btn.dataset.count);if(c<1||c>5) return;
+        state.teamCount=c;updateTeamCountButtons();saveState();renderTeams();
+    });
+    resetTeamsBtn.addEventListener('click',resetTeams);
+    resetAllBtn.addEventListener('click',resetAll);
+    generateScheduleBtn.addEventListener('click',generateSchedule);
 
-        // ---------- 重置队伍分配 ----------
-        function resetTeams() {
-            teams = [[], [], [], [], []];
-            renderTeams();
-        }
-
-        // ---------- 初始化 ----------
-        function init() {
-            addPlayerBtn.addEventListener('click', addPlayer);
-            playerNameInput.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    addPlayer();
-                }
-            });
-
-            teamCountButtons.addEventListener('click', (e) => {
-                const btn = e.target.closest('.team-count-btn');
-                if (!btn) return;
-                const count = parseInt(btn.dataset.count);
-                setTeamCount(count);
-            });
-
-            resetTeamsBtn.addEventListener('click', resetTeams);
-
-            // 预置您上传的球员名单
-            playerPool = [
-                { id: nextPlayerId++, name: '唯物唯心' },
-                { id: nextPlayerId++, name: 'Oscar zhang' },
-                { id: nextPlayerId++, name: '波波' },
-                { id: nextPlayerId++, name: '卡党' },
-                { id: nextPlayerId++, name: '鑫鑫' },
-                { id: nextPlayerId++, name: '老康桥' },
-                { id: nextPlayerId++, name: '小小' },
-                { id: nextPlayerId++, name: '喵喵' },
-                { id: nextPlayerId++, name: '加菲' },
-                { id: nextPlayerId++, name: 'Allen' },
-                { id: nextPlayerId++, name: 'jiabin' },
-                { id: nextPlayerId++, name: 'Miracle' },
-                { id: nextPlayerId++, name: '唐洪超' },
-                { id: nextPlayerId++, name: '彭彭孙' },
-                { id: nextPlayerId++, name: '放心飞' },
-                { id: nextPlayerId++, name: '啵' },
-                { id: nextPlayerId++, name: '鬼宿' },
-                { id: nextPlayerId++, name: '炎炎陈' },
-                { id: nextPlayerId++, name: '亮亮' },
-                { id: nextPlayerId++, name: '杨浩' },
-                { id: nextPlayerId++, name: '阿尼' },
-                { id: nextPlayerId++, name: '小林' },
-                { id: nextPlayerId++, name: '飞飞' },
-                { id: nextPlayerId++, name: '顺' },
-            ];
-
-            setTeamCount(3);
-            renderPool();
-            renderTeams();
-        }
-
-        init();
-    })();
+    const loaded=loadState();
+    if(!loaded){
+        state.playerPool=[
+            {id:state.nextPlayerId++,name:'唯物唯心'},{id:state.nextPlayerId++,name:'Oscar zhang'},
+            {id:state.nextPlayerId++,name:'波波'},{id:state.nextPlayerId++,name:'卡党'},
+            {id:state.nextPlayerId++,name:'鑫鑫'},{id:state.nextPlayerId++,name:'老康桥'},
+            {id:state.nextPlayerId++,name:'小小'},{id:state.nextPlayerId++,name:'喵喵'},
+            {id:state.nextPlayerId++,name:'加菲'},{id:state.nextPlayerId++,name:'Allen'},
+            {id:state.nextPlayerId++,name:'jiabin'},{id:state.nextPlayerId++,name:'Miracle'},
+            {id:state.nextPlayerId++,name:'唐洪超'},{id:state.nextPlayerId++,name:'彭彭孙'},
+            {id:state.nextPlayerId++,name:'放心飞'},{id:state.nextPlayerId++,name:'啵'},
+            {id:state.nextPlayerId++,name:'鬼宿'},{id:state.nextPlayerId++,name:'炎炎陈'},
+            {id:state.nextPlayerId++,name:'亮亮'},{id:state.nextPlayerId++,name:'杨浩'},
+            {id:state.nextPlayerId++,name:'阿尼'},{id:state.nextPlayerId++,name:'小林'},
+            {id:state.nextPlayerId++,name:'飞飞'},{id:state.nextPlayerId++,name:'顺'}
+        ];
+        state.teamCount=3;state.matches=[];state.scheduleGenerated=false;
+        saveState();
+    }
+    updateTeamCountButtons();renderPool();renderTeams();renderSchedule();renderStats();
+}
+init();
+})();
 </script>
 </body>
 </html>
